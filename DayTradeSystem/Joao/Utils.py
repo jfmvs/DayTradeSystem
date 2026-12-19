@@ -5,47 +5,44 @@ import warnings
 warnings.filterwarnings('ignore')
 
 
-def calculateEMA(df, n, columns):
+def calculateEMA(df, n, columns, shift=1):
     """
     returns an n period exponential moving average as a new column for each columns.
 
     pd.Dataframe     df: The original dataframe.
     int               n: The number of periods to consider in the calculus.
     String List columns: The columns which the EMA will be calculated
+    int           shift: How many rows the result is lagged. The default (1) makes the
+                         EMA of row i use only rows up to i-1, so the high, low and close
+                         of the day being predicted never leak into its own features.
 
     Returns a dataframe with a new columns containing the EMA.
     """
-    
-    k  = 2 / (n+1)
+
     for column in columns:
-        EMAcolumn = 'EMA_'+column
+        # ewm(adjust=False) is the recursive formula EMA[i] = (x[i] - EMA[i-1])*k + EMA[i-1], k = 2/(n+1).
+        # The previous hand-written loop used chained assignment, which silently stops
+        # writing in recent pandas versions (the EMA column ended up as a copy of the price).
+        df['EMA_'+column] = df[column].ewm(span=n, adjust=False).mean().shift(shift)
 
-        df[EMAcolumn] = df[column]
-        df[EMAcolumn].iloc[n-1] = df[column].iloc[0:n-2].mean()
-
-        for i in range(n, len(df)):
-            df[EMAcolumn].iloc[i] = (df[column].iloc[i] - df[EMAcolumn].iloc[i-1])*k + df[EMAcolumn].iloc[i-1]
-            #MME = (Close[i] - MME[i-1])*k + MME[i-1] 
-     
-    #The following function makes all the hardwork. However I'll keep it commented, once I've already implemented the calculation
-    #f['pandasEMA'] = df['close'].ewm(span=5, adjust=False).mean()
-    
     return df
 
-def calculateBB(df, n, columns):
+def calculateBB(df, n, columns, shift=1):
     """
     Returns a n period bollinger bands for the Dataset.
 
     pd.Dataframe      df: The original dataframe.
     int                N: Period of observation for the Bollinger Bands.
     String List  columns: Columns that will have the Bollinger Bands calculated over.
+    int            shift: How many rows the result is lagged. The default (1) makes the
+                          bands of row i use only rows up to i-1 (no look-ahead).
     
     Returns a dataframe with a new set of columns UB_Col/LB_Col column containing the Upper Band and Lower Band.
     """
     
     for column in columns:
-        ma = df[column].rolling(window=n).mean()
-        std = df[column].rolling(window=n).std() 
+        ma = df[column].rolling(window=n).mean().shift(shift)
+        std = df[column].rolling(window=n).std().shift(shift)
         
         df['UB_'+column] = ma + (std * 2)
         df['LB_'+column] = ma - (std * 2)
