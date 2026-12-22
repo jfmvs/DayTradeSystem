@@ -90,10 +90,9 @@ def create_df_antigo(fundo):
 
 
 def roda_exp041(df, normalization, semente):
-    np.random.seed(semente)  # RandomForestRegressor sem random_state usa o gerador global
     import contextlib
     with contextlib.redirect_stdout(io.StringIO()):
-        a, b, c, d, e, f = exp041(df, normalizer=normalization)
+        a, b, c, d, e, f = exp041(df, normalizer=normalization, seed=semente)
     r = pd.DataFrame()
     r['date'] = getPeriod(df, TEST_BEGIN, TEST_END)['date']
     r['high_pred'] = c[:, 0]

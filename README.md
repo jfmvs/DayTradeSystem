@@ -21,3 +21,22 @@ The experiments were made over the two historically most negotiated stocks in Bo
 
 2nd Part - Suggestions:
   1. [None]
+
+### Código reutilizável e testes
+
+O código usado pelos notebooks e scripts fica em `DayTradeSystem/daytrade/`:
+
+- `indicadores.py`: EMA, Bollinger e funções auxiliares (os `Utils.py` só reexportam daqui);
+- `features.py`: leitura dos CSVs e montagem das features diárias;
+- `backtest.py`: a estratégia intraday, com opções de entrada no candle seguinte, stop dentro do candle, custos e slippage;
+- `metricas.py`: retorno, acerto, fator de lucro e drawdown.
+
+Para instalar e rodar os testes:
+
+```
+pip install -r requirements.txt
+cd DayTradeSystem
+python -m pytest tests
+```
+
+`tests/test_features.py` falha se alguma feature do dia usar a máxima, a mínima ou o fechamento desse dia. `tests/test_backtest.py` confere o backtest em casos montados à mão e garante que o modo padrão dá exatamente o mesmo resultado do `runStrategy` do `TradeSystem.ipynb`.
