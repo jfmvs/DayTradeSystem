@@ -1,0 +1,9 @@
+# Versões usadas nos testes e na reexecução de dezembro de 2026 (Python 3.13)
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+matplotlib==3.11.2
+pytest==9.1.1
+# Só para os gráficos de candle dos notebooks
+mplfinance
+jupyter
